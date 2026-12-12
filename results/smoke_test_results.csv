@@ -1,0 +1,10 @@
+metric,result
+input_utterances,5
+exported_textgrids,5
+textgrids_examined,5
+structural_tests_passed,5
+structural_tests_failed,0
+structural_pass_rate_percent,100
+mfa_version,3.3.8
+acoustic_model,nigerian_pidgin_adapted_mfa
+dataset,development_subset

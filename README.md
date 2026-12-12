@@ -1,4 +1,56 @@
-# Naija-MFA v0.1 — development starter (not trained weights)
+# Naija-MFA v0.1 — Experimental Nigerian Pidgin forced alignment
+
+Naija-MFA provides workflows for developing Nigerian Pidgin acoustic models in Montreal Forced Aligner (MFA). Two experimental models have been trained locally: an English-initialized adapted model and an independently trained model, both using a provisional English-derived pronunciation dictionary. The adapted model is the preferred operational candidate, not yet a validated phonetic accuracy winner.
+
+**Availability:** trained weights and the provisional dictionary are not distributed in this repository yet. Redistribution rights and independent phonetic boundary evaluation remain outstanding.
+
+## Functional and structural validation
+
+A local demonstration with MFA 3.3.8 on macOS processed five audio–transcript pairs from the development partition of NaijaSynCor. Praatio successfully parsed all five resulting TextGrids and verified nonempty word and phone tiers with positive-duration labeled intervals.
+
+| Metric | Result |
+|---|---:|
+| Input utterances | 5 |
+| Exported TextGrids | 5 |
+| Structural tests passed | 5 |
+| Structural tests failed | 0 |
+| Structural pass rate | 100% |
+
+See [smoke-test results](results/smoke_test_results.csv). This is a functional/structural test on existing development data, not an independent test of boundary accuracy.
+
+## Development-set performance
+
+| Configuration | Exported / 1,248 | Export rate | Runtime (s) | Mean duration deviation* |
+|---|---:|---:|---:|---:|
+| English baseline | 1,243 | 99.60% | 55.98 | 2.802 |
+| Expanded dictionary | 1,242 | 99.52% | 56.68 | 2.928 |
+| Naija-MFA Adapted | 1,248 | 100% | 53.04 | 2.865 |
+| Naija-MFA Trained | 1,247 | 99.92% | 90.94 | 2.759 |
+
+*Complete-case internal diagnostic, 1,220 utterances per condition; not boundary error. Runtime is from single runs. The adapted configuration took 41.7% less time than independent training. Reduced random-slope analysis did not establish significant duration-deviation advantages for adaptation or independent training relative to the expanded-dictionary condition. The archived base dictionary used for expansion must be checked against the installed baseline dictionary before attributing differences exclusively to expansion.
+
+Training comprised 5,568 utterances (4.914 h, 50 speaker IDs); development comprised 1,248 utterances (1.064 h, 18 IDs); test comprised 1,299 utterances (1.053 h, 19 IDs). Speaker-ID overlaps were zero; source-recording and identity audits remain necessary. The 267 reserved test utterances await independent manual annotation.
+
+## Using the existing adapted model locally
+
+If you already have the trained assets, set paths to your real corpus directory (containing matching WAV/LAB pairs, preferably grouped by speaker) and model files. The following example uses the original development workspace; replace WORK and CORPUS with your own existing paths as needed.
+
+```bash
+conda activate aligner
+WORK="$HOME/Documents/UD_Naija-NSC/Naija_MFA_v01"
+CORPUS="$WORK/Demo_Corpus"
+find "$CORPUS" -name '*.wav' | wc -l
+find "$CORPUS" -name '*.lab' | wc -l
+mfa align "$CORPUS" "$WORK/nigerian_pidgin_provisional.dict" \
+  "$WORK/models/nigerian_pidgin_adapted_mfa.zip" \
+  "$WORK/Demo_Aligned" --clean --num_jobs 4
+```
+
+Do not run on an empty or nonexistent directory. A successful export does not guarantee accurate segmentation. See [demo verification instructions](docs/demo-validation.md).
+
+## Training workflow (starter scripts)
+
+The original starter below documents the reviewed-lexicon pathway. The completed experimental runs instead used a provisional dictionary expanded with automatic G2P candidates; the reviewed dictionary is not yet finalized. For reproduction, preserve the actual dictionary and model hashes, corpus manifest, software versions and logs.
 
 Target: MFA 3.3.8 legacy Kaldi workflow, Python 3.9+, FFmpeg/FFprobe. Run inside the existing MFA conda environment on macOS. The input is `~/Documents/UD_Naija-NSC` with its three `.conllu` files and `Audio_WAV/` containing WAVs named after sound URL stems. No original files are modified. Review rights to train and distribute model weights separately from the UD annotation license.
 
@@ -7,7 +59,7 @@ Target: MFA 3.3.8 legacy Kaldi workflow, Python 3.9+, FFmpeg/FFprobe. Run inside
 ```bash
 conda activate aligner
 mfa version
-cd ~/Downloads/Naija_MFA_Starter
+cd /path/to/naija-mfa # replace with your cloned repository directory
 ROOT="$HOME/Documents/UD_Naija-NSC"
 WORK="$ROOT/Naija_MFA_v01"
 python3 prepare.py --root "$ROOT" --out "$WORK"
@@ -61,7 +113,7 @@ mfa model save acoustic "$WORK/models/nigerian_pidgin_adapted_mfa.zip"
 mfa model save dictionary "$WORK/nigerian_pidgin.dict"
 ```
 
-A future public model release requires a model card, source/rights checks, documentation of lexicon mapping, sample and speaker coverage, and independent evaluation. No trained weights or performance scores are bundled. Tested only on synthetic input, not the real corpus or an MFA installation.
+A future public model release requires a model card, source/rights checks, documentation of lexicon mapping, sample and speaker coverage, and independent evaluation. Trained weights are not bundled. The starter scripts were initially tested on synthetic input; the subsequent local acoustic training, development alignment and five-utterance smoke test are summarized above.
 
 ## Sources
 - https://github.com/UniversalDependencies/UD_Naija-NSC — corpus metadata and timestamps.
